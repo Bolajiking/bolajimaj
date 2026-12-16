@@ -147,9 +147,4 @@ test.describe('the feed', () => {
     }
   });
 
-  test('the custom domain is committed', async ({ request }) => {
-    const response = await request.get('/CNAME');
-    expect(response.status()).toBe(200);
-    expect((await response.text()).trim()).toBe('bolaji.wiki');
-  });
 });

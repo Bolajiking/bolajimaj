@@ -26,6 +26,11 @@ Set `PW_CHANNEL=chrome` to run the browser tests in an installed copy of Chrome.
 
 Write every page for a visitor who has no other context.
 
+## Deployment
+
+Vercel builds the site with the settings in `vercel.json`. A push to a branch creates a preview, and a
+push to `main` updates bolaji.wiki.
+
 ## Checks on the output
 
 - `scripts/check-verbatim-content.mjs` stops the build if the text of an essay changes.
