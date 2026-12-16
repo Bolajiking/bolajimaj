@@ -1,0 +1,177 @@
+---
+/**
+ * The archive's primary navigation surface: an editorial index, not a card
+ * grid. Semantic list rows, one line rule between them, the whole row a link
+ * target.
+ *
+ * Each row sets its own foreground and background tokens rather than inheriting
+ * them, so a row placed on an inverted surface stays legible.
+ */
+import StatusLabel from './StatusLabel.astro';
+import { typeLabel, type CollectionName } from '../lib/status-labels';
+import { withBase } from '../lib/paths';
+import type { FieldSlug } from '../data/fields';
+
+export interface IndexRow {
+  href: string;
+  title: string;
+  description: string;
+  type: string;
+  status: string;
+  collection: CollectionName;
+  /** Optional trailing metadata, e.g. a period or a reading time. */
+  detail?: string;
+  /** Set on work rows so the field filter can match them. */
+  fields?: readonly FieldSlug[];
+}
+
+interface Props {
+  rows: readonly IndexRow[];
+  /** Accessible name for the list. */
+  label: string;
+  class?: string;
+}
+
+const { rows, label, class: className } = Astro.props;
+---
+
+<ol class:list={['index', className]} aria-label={label}>
+  {
+    rows.map((row) => (
+      <li class="index__item" data-row data-fields={row.fields?.join(' ')}>
+        <a class="index__link" href={withBase(row.href)}>
+          <span class="index__inner" data-row-inner>
+            <span class="index__type">{typeLabel(row.type)}</span>
+
+            <span class="index__title">
+              <span class="index__marker" data-row-marker aria-hidden="true">
+                →
+              </span>
+              {row.title}
+            </span>
+
+            <span class="index__description">{row.description}</span>
+
+            <span class="index__meta">
+              <StatusLabel collection={row.collection} status={row.status} />
+              {row.detail && <span class="index__detail">{row.detail}</span>}
+            </span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .index {
+    list-style: none;
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .index__item {
+    border-bottom: 1px solid var(--surface-line);
+  }
+
+  /* The whole row is the target, so the hit area is the row height. */
+  .index__link {
+    display: block;
+    padding-block: var(--space-row);
+    color: var(--surface-fg);
+    text-decoration: none;
+  }
+
+  .index__link:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .index__inner {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 18rem) minmax(0, 1fr) minmax(0, 14rem);
+    gap: 0.4rem 1.75rem;
+    align-items: baseline;
+  }
+
+  .index__type {
+    font-family: var(--font-system);
+    font-size: var(--step-meta);
+    font-weight: 500;
+    letter-spacing: var(--tracking-meta);
+    color: var(--surface-muted);
+  }
+
+  .index__title {
+    position: relative;
+    font-family: var(--font-editorial);
+    font-size: var(--step-h3);
+    font-weight: 500;
+    letter-spacing: var(--tracking-title);
+  }
+
+  /* Sits in the gutter so its arrival does not shift the title. */
+  .index__marker {
+    position: absolute;
+    inset-inline-end: calc(100% + 0.45rem);
+    color: var(--surface-accent);
+    font-family: var(--font-system);
+  }
+
+  .index__description {
+    color: var(--surface-muted);
+    text-wrap: pretty;
+  }
+
+  .index__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.3rem;
+    text-align: end;
+  }
+
+  .index__detail {
+    font-family: var(--font-system);
+    font-size: var(--step-meta);
+    letter-spacing: 0.02em;
+    color: var(--surface-muted);
+  }
+
+  .index__link:hover .index__title,
+  .index__link:focus-visible .index__title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 68rem) {
+    .index__inner {
+      grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 11rem);
+    }
+
+    .index__description {
+      grid-column: 2 / -1;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .index__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.4rem;
+    }
+
+    .index__description,
+    .index__meta {
+      grid-column: auto;
+    }
+
+    .index__meta {
+      align-items: flex-start;
+      text-align: start;
+    }
+
+    /* No gutter to hang the marker in at this width. */
+    .index__marker {
+      display: none;
+    }
+  }
+</style>

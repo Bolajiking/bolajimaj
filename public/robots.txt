@@ -1,0 +1,7 @@
+# Bolaji Majiyagbe — public archive.
+# Everything here is intended to be read and indexed.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://bolaji.wiki/sitemap-index.xml

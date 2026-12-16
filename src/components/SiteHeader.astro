@@ -1,0 +1,164 @@
+---
+/**
+ * Persistent site chrome. Plain anchors only — no router JavaScript, no menu
+ * script. The navigation is a single wrapping row that stays reachable at
+ * 320px without a hamburger, keeping the archive usable with JS disabled.
+ */
+import { navigation, isCurrentNavItem } from '../data/navigation';
+import { site } from '../data/site';
+import { withBase } from '../lib/paths';
+
+const pathname = Astro.url.pathname;
+
+const items = navigation.filter((item) => !item.footerOnly).map((item) => {
+  const href = withBase(item.href);
+  return { ...item, href, current: isCurrentNavItem(href, pathname) };
+});
+---
+
+<header class="site-header surface-paper">
+  <div class="wrap site-header__inner">
+    <a class="site-header__identity" href={withBase('/')}>
+      <span class="site-header__name">{site.name}</span>
+      <span class="site-header__eth">{site.secondaryName}</span>
+    </a>
+
+    <nav class="site-header__nav" aria-label="Primary">
+      <ul class="site-header__list">
+        {
+          items.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="site-header__link"
+                aria-current={item.current ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="site-header__contact-item">
+          <a class="site-header__link site-header__link--contact" href={`mailto:${site.email}`}>
+            Email
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <hr class="rule" />
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 10;
+    view-transition-name: site-header;
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: clamp(1rem, 2.4vw, 1.6rem);
+  }
+
+  .site-header__identity {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    color: var(--surface-fg);
+    text-decoration: none;
+  }
+
+  .site-header__name {
+    font-family: var(--font-editorial);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    font-weight: 500;
+    letter-spacing: var(--tracking-title);
+  }
+
+  .site-header__eth {
+    font-family: var(--font-system);
+    font-size: var(--step-meta);
+    letter-spacing: 0.04em;
+    color: var(--surface-accent);
+  }
+
+  .site-header__identity:hover .site-header__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  .site-header__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem clamp(0.9rem, 2vw, 1.6rem);
+    list-style: none;
+  }
+
+  .site-header__link {
+    display: inline-block;
+    position: relative;
+    padding-block: 0.2rem;
+    font-family: var(--font-system);
+    font-size: var(--step-meta);
+    font-weight: 500;
+    letter-spacing: var(--tracking-meta);
+    color: var(--surface-muted);
+    text-decoration: none;
+    transition: color var(--motion-immediate, 180ms) var(--ease-out, ease);
+  }
+
+  /* Underline grows from the start edge rather than fading in. */
+  .site-header__link::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: 0;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--motion-immediate, 180ms) var(--ease-out, ease);
+  }
+
+  .site-header__link:hover,
+  .site-header__link:focus-visible {
+    color: var(--surface-fg);
+  }
+
+  .site-header__link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .site-header__link[aria-current='page'] {
+    color: var(--surface-fg);
+  }
+
+  .site-header__link[aria-current='page']::after {
+    background: var(--surface-accent);
+    transform: scaleX(1);
+  }
+
+  .site-header__link--contact {
+    color: var(--surface-link);
+  }
+
+  .site-header__contact-item {
+    margin-inline-start: clamp(0rem, 1vw, 0.75rem);
+  }
+
+  @media (max-width: 46rem) {
+    .site-header__inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+  }
+</style>

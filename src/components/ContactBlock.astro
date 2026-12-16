@@ -1,0 +1,119 @@
+---
+/**
+ * Contact routes. Only the verified email, X profile, location, and advisory
+ * availability from `site.ts` — descriptive link text, never a bare icon.
+ */
+import { site } from '../data/site';
+
+interface Props {
+  heading?: string;
+  /** `panel` inverts the surface for use as a closing block. */
+  variant?: 'plain' | 'panel';
+  class?: string;
+}
+
+const { heading = 'Contact', variant = 'plain', class: className } = Astro.props;
+---
+
+<section
+  class:list={['contact', variant === 'panel' && 'contact--panel surface-ink', className]}
+  aria-labelledby="contact-heading"
+>
+  <div class:list={[variant === 'panel' && 'wrap']}>
+    <h2 class="contact__heading" id="contact-heading">{heading}</h2>
+
+    <div class="contact__body">
+      <div class="contact__routes">
+        <p class="contact__route">
+          <a class="contact__link" href={`mailto:${site.email}`}>Email {site.email}</a>
+        </p>
+        <p class="contact__route">
+          <a class="contact__link" href={site.xUrl} rel="me noopener">
+            {site.name} on X ({site.xHandle})
+          </a>
+        </p>
+        <p class="contact__route">
+          <a class="contact__link" href={site.linkedinUrl} rel="me noopener">{site.name} on LinkedIn</a>
+        </p>
+        <p class="contact__route">
+          <a class="contact__link" href={site.githubUrl} rel="me noopener">{site.name} on GitHub</a>
+        </p>
+      </div>
+
+      <dl class="contact__facts">
+        <div class="contact__fact">
+          <dt class="meta">Based</dt>
+          <dd class="contact__value">{site.location}</dd>
+        </div>
+        <div class="contact__fact">
+          <dt class="meta">Availability</dt>
+          <dd class="contact__value">{site.availability}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Always stands clear of whatever precedes it; a contact block butted against
+     a paragraph reads as part of that paragraph. */
+  .contact {
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .contact__heading {
+    font-size: var(--step-h2);
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--surface-line);
+  }
+
+  .contact--panel {
+    margin-block-start: 0;
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .contact__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    margin-block-start: 1.75rem;
+  }
+
+  .contact__route + .contact__route {
+    margin-block-start: 0.65rem;
+  }
+
+  .contact__link {
+    font-family: var(--font-editorial);
+    font-size: var(--step-lead);
+    color: var(--surface-link);
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+
+  .contact__link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .contact__facts {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    align-content: start;
+  }
+
+  .contact__fact dt {
+    margin: 0;
+  }
+
+  .contact__value {
+    margin: 0.3rem 0 0;
+    font-size: var(--step-small);
+    color: var(--surface-fg);
+  }
+
+  @media (max-width: 46rem) {
+    .contact__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

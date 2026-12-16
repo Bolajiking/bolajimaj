@@ -1,0 +1,178 @@
+/*
+  Motion grammar. Four jobs, nothing else.
+
+    reveal   content enters with opacity and a small vertical distance
+    orient   page transitions preserve the direction of travel
+    respond  links and rows react immediately to input
+    breathe  exactly one ambient element moves while the page is idle
+
+  Two rules shape the implementation:
+
+  1. Reveal is additive. Nothing here hides content. The reveal animation is
+     applied imperatively by MotionReveal, so a script that never runs leaves
+     the page fully readable rather than blank.
+  2. Every transition names its properties. `transition: all` would animate
+     layout properties on state change and cost a frame budget the archive has
+     no reason to spend.
+*/
+
+:root {
+  --motion-immediate: 180ms;
+  --motion-reveal: 560ms;
+  --motion-page: 700ms;
+  --motion-ambient: 12s;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------------------------------------------------------------- orient  */
+
+/*
+  The browser's default root crossfade dissolves the entire viewport, which
+  reads as a slide show rather than continuity. Disabling it lets the named
+  groups below carry the transition: chrome holds still, the title and the
+  content move.
+*/
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(site-footer) {
+  animation-duration: var(--motion-page);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(page-title),
+::view-transition-old(page-content) {
+  animation: page-exit var(--motion-page) var(--ease-out) both;
+}
+
+::view-transition-new(page-title),
+::view-transition-new(page-content) {
+  animation: page-enter var(--motion-page) var(--ease-out) both;
+}
+
+/* The title leads; the body follows just behind it. */
+::view-transition-new(page-content) {
+  animation-delay: 60ms;
+}
+
+@keyframes page-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* --------------------------------------------------------------- respond  */
+
+/*
+  An index row is the archive's primary control. It shifts a few pixels toward
+  the reader and warms its rule. The marker is what actually carries the
+  gesture — the text barely moves, so a list of rows never looks restless.
+*/
+[data-row] {
+  transition: background-color var(--motion-immediate) var(--ease-out);
+}
+
+[data-row-inner] {
+  transition: transform var(--motion-immediate) var(--ease-out);
+}
+
+[data-row]:hover [data-row-inner],
+[data-row]:focus-within [data-row-inner] {
+  transform: translateX(4px);
+}
+
+[data-row-marker] {
+  transition:
+    transform var(--motion-immediate) var(--ease-out),
+    opacity var(--motion-immediate) var(--ease-out);
+  transform: translateX(-4px);
+  opacity: 0;
+}
+
+[data-row]:hover [data-row-marker],
+[data-row]:focus-within [data-row-marker] {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- reveal  */
+
+/*
+  No pre-reveal hidden state. MotionReveal animates *from* transparent to the
+  element's existing, already-visible appearance, so failure mode is "no
+  animation", never "no content".
+*/
+[data-reveal] {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------- breathe  */
+
+/*
+  One ambient mark. A slow, low-amplitude drift under the hero — visible if you
+  look, invisible if you are reading.
+*/
+[data-ambient] {
+  animation: ambient-drift var(--motion-ambient) var(--ease-out) infinite;
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+@keyframes ambient-drift {
+  0%,
+  100% {
+    transform: scaleX(0.82);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* -------------------------------------------------------- reduced motion  */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /*
+    Drift, parallax, and the row shift are removed outright rather than merely
+    shortened. Hierarchy and every state change stay legible: the row marker
+    still appears, it just does not travel.
+  */
+  [data-ambient] {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  [data-row]:hover [data-row-inner],
+  [data-row]:focus-within [data-row-inner],
+  [data-row-marker] {
+    transform: none !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

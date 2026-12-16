@@ -1,0 +1,73 @@
+---
+/**
+ * The work index. Featured entries first, then newest first — an editorial
+ * ordering, not a dashboard.
+ */
+import FieldFilter from '../../components/FieldFilter.astro';
+import EditorialIndex, { type IndexRow } from '../../components/EditorialIndex.astro';
+import MotionReveal from '../../components/MotionReveal.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublicWork } from '../../lib/collections';
+
+const entries = await getPublicWork();
+
+const rows: IndexRow[] = entries.map((entry) => ({
+  href: `/work/${entry.id}`,
+  title: entry.data.title,
+  description: entry.data.description,
+  type: entry.data.type,
+  status: entry.data.status,
+  collection: 'work',
+  detail: entry.data.period,
+  fields: entry.data.fields,
+}));
+---
+
+<BaseLayout
+  title="Work"
+  description="Products, systems and partnerships across AI, fintech, streaming, web3 infrastructure and the creator economy."
+  path="/work"
+>
+  <section class="work surface-paper">
+    <header class="wrap work__header">
+      <h1 class="work__title">All work</h1>
+      <p class="work__lead">
+        Products, systems and partnerships across five fields. Each page says what it is and what
+        I did.
+      </p>
+    </header>
+
+    <MotionReveal as="div" class="wrap work__index">
+      <FieldFilter heading="Browse by field" headingId="browse-heading">
+        <EditorialIndex rows={rows} label="Selected work" />
+      </FieldFilter>
+    </MotionReveal>
+  </section>
+</BaseLayout>
+
+<style>
+  .work {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+  }
+
+  .work__eyebrow {
+    color: var(--surface-accent);
+  }
+
+  .work__title {
+    margin-block-start: 1rem;
+    font-size: var(--step-h1);
+    view-transition-name: page-title;
+  }
+
+  .work__lead {
+    margin-block-start: 1.25rem;
+    max-width: 52ch;
+    font-size: var(--step-lead);
+    line-height: 1.48;
+  }
+
+  .work__index {
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  }
+</style>

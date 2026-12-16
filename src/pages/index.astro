@@ -1,0 +1,172 @@
+---
+/**
+ * The homepage: positioning,
+ * selected work with field filters, writing, contact.
+ *
+ * Featured entries appear here. `/work` lists everything.
+ */
+import ContactBlock from '../components/ContactBlock.astro';
+import FieldFilter from '../components/FieldFilter.astro';
+import MotionReveal from '../components/MotionReveal.astro';
+import WorkAccordion from '../components/WorkAccordion.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { getPublicWork, getPublicWriting } from '../lib/collections';
+import { personSchema } from '../lib/structured-data';
+import { withBase } from '../lib/paths';
+
+const origin = (Astro.site ?? new URL('https://bolaji.wiki')).origin;
+
+const work = (await getPublicWork()).filter((entry) => entry.data.featured);
+
+const essays = [
+  ...(await getPublicWriting()).map((entry) => ({
+    title: entry.data.title,
+    description: entry.data.description,
+    href: withBase(`/writing/${entry.id}`),
+    note: entry.data.readingTime,
+  })),
+  {
+    title: 'Crypto: Casino vs Computer',
+    description: 'Crypto as speculation and as infrastructure, and why each needs the other.',
+    href: 'https://x.com/0xCntrl/status/1980081968432685148',
+    note: 'On X',
+  },
+];
+---
+
+<BaseLayout
+  title={site.name}
+  description={site.description}
+  path="/"
+  structuredData={personSchema({ origin })}
+>
+  <section class="hero surface-paper" aria-label="Introduction">
+    <MotionReveal as="div" class="wrap hero__inner" stagger={90}>
+      <h1 class="hero__thesis">{site.leadThesis}</h1>
+      <p class="hero__support">{site.leadSupport}</p>
+    </MotionReveal>
+
+    <div class="wrap">
+      <div class="hero__pulse" data-ambient aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="scene surface-paper" aria-labelledby="work-heading">
+    <div class="wrap">
+      <FieldFilter heading="Selected work" headingId="work-heading">
+        <WorkAccordion entries={work} label="Selected work" />
+      </FieldFilter>
+      <p class="scene__more"><a href={withBase('/work')}>See all work</a></p>
+    </div>
+  </section>
+
+  <section class="scene scene--writing surface-ink" aria-labelledby="writing-heading">
+    <div class="wrap">
+      <h2 class="scene__heading" id="writing-heading">Writing</h2>
+      <MotionReveal as="ul" class="essays" stagger={70}>
+        {
+          essays.map((essay) => (
+            <li class="essays__item">
+              <h3 class="essays__title">
+                <a href={essay.href}>{essay.title}</a>
+              </h3>
+              <p class="essays__description">{essay.description}</p>
+              <p class="meta essays__note">{essay.note}</p>
+            </li>
+          ))
+        }
+      </MotionReveal>
+      <p class="scene__more">
+        <a href={withBase('/writing')}>All writing</a>
+        <a href={withBase('/theses')}>The ideas behind the work</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="scene surface-paper" aria-label="Contact">
+    <div class="wrap">
+      <ContactBlock heading="Work with me" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: clamp(3.5rem, 9vw, 8rem) clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .hero__thesis {
+    margin-block-start: clamp(1.25rem, 3vw, 2rem);
+    font-size: var(--step-display);
+    font-weight: 500;
+    max-width: 16ch;
+    view-transition-name: page-title;
+  }
+
+  .hero__support {
+    margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+    font-size: var(--step-lead);
+    line-height: 1.48;
+    max-width: 46ch;
+  }
+
+  .hero__pulse {
+    height: 2px;
+    max-width: 12rem;
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
+    background: var(--surface-accent);
+  }
+
+  .scene {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .scene--writing {
+    padding-block: var(--space-section);
+  }
+
+  .scene__heading {
+    font-size: var(--step-h2);
+  }
+
+  .scene__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    margin-block-start: 1.5rem;
+    font-family: var(--font-system);
+    font-size: var(--step-support);
+  }
+
+  .scene__more a {
+    padding-block: 0.6rem;
+  }
+
+  .essays {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+    gap: 2.25rem 3rem;
+    margin-block-start: 2rem;
+  }
+
+  .essays__item {
+    padding-block-start: 1.1rem;
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .essays__title a {
+    color: var(--surface-fg);
+  }
+
+  .essays__description {
+    margin-block-start: 0.7rem;
+    font-size: var(--step-support);
+    color: var(--surface-muted);
+  }
+
+  .essays__note {
+    margin-block-start: 0.7rem;
+  }
+</style>

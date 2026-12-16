@@ -1,0 +1,13 @@
+{
+  "_comment": "SHA-256 and word count of each approved essay body after the permitted normalization (NFC, CRLF to LF, no trailing spaces, frontmatter excluded, exactly one final newline). Regenerating these values to make a failing check pass would defeat the check: a mismatch means the essay text changed, and the change is what needs review.",
+  "essays": {
+    "africa-doesnt-need-the-internet": {
+      "sha256": "df4cb470e1464968492558191ee9aadcd520c9a280728e854bc2a9d2eafb5664",
+      "words": 1907
+    },
+    "we-tell-the-icarus-story-wrong": {
+      "sha256": "46292ce51823ffc8646d36b56a965c91f192a83780e4ba74beeb2e8acc2985bc",
+      "words": 1717
+    }
+  }
+}

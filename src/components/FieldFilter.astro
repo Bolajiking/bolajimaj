@@ -1,0 +1,135 @@
+---
+/**
+ * Filters the `[data-fields]` items inside its slot.
+ *
+ * The controls ship `hidden` and the script reveals them, so a reader without
+ * JavaScript gets the full list and no dead buttons.
+ */
+import { FIELDS } from '../data/fields';
+
+interface Props {
+  heading: string;
+  headingId: string;
+  class?: string;
+}
+
+const { heading, headingId, class: className } = Astro.props;
+const options = [{ slug: 'all', label: 'All' }, ...FIELDS];
+---
+
+<div class:list={['filter', className]} data-field-filter>
+  <div class="filter__head">
+    <h2 class="filter__heading" id={headingId}>{heading}</h2>
+    <div class="filter__controls" role="group" aria-label="Filter work by field" data-filter-controls hidden>
+      {
+        options.map((option) => (
+          <button
+            type="button"
+            class="filter__button"
+            data-filter={option.slug}
+            aria-pressed={option.slug === 'all' ? 'true' : 'false'}
+          >
+            {option.label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <p class="visually-hidden" role="status" data-filter-status></p>
+  <slot />
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-field-filter]')) {
+    const controls = root.querySelector<HTMLElement>('[data-filter-controls]');
+    const status = root.querySelector<HTMLElement>('[data-filter-status]');
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...root.querySelectorAll<HTMLElement>('[data-fields]')];
+    if (!controls) continue;
+
+    const apply = (slug: string, announce: boolean): void => {
+      let shown = 0;
+      for (const item of items) {
+        const match = slug === 'all' || (item.dataset.fields ?? '').split(' ').includes(slug);
+        item.hidden = !match;
+        if (match) shown += 1;
+      }
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === slug));
+      }
+      if (announce && status) status.textContent = `${shown} projects shown`;
+    };
+
+    const fromHash = (): string | undefined => {
+      const slug = location.hash.slice(1);
+      return buttons.some((button) => button.dataset.filter === slug) ? slug : undefined;
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const slug = button.dataset.filter ?? 'all';
+        apply(slug, true);
+        history.replaceState(null, '', slug === 'all' ? location.pathname : `#${slug}`);
+      });
+    }
+
+    window.addEventListener('hashchange', () => {
+      const slug = fromHash();
+      if (slug) apply(slug, true);
+    });
+
+    controls.hidden = false;
+    const initial = fromHash();
+    if (initial) apply(initial, false);
+  }
+</script>
+
+<style>
+  .filter__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 2rem;
+    padding-block-end: 1.25rem;
+  }
+
+  .filter__heading {
+    font-size: var(--step-h2);
+  }
+
+  .filter__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter__controls[hidden] {
+    display: none;
+  }
+
+  .filter__button {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--surface-fg);
+    border-radius: 0;
+    font-family: var(--font-system);
+    font-size: var(--step-small);
+    font-weight: 600;
+    color: var(--surface-fg);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      color var(--motion-immediate, 180ms) var(--ease-out, ease),
+      background-color var(--motion-immediate, 180ms) var(--ease-out, ease);
+  }
+
+  .filter__button:hover {
+    background: color-mix(in srgb, var(--surface-fg) 8%, transparent);
+  }
+
+  .filter__button[aria-pressed='true'] {
+    color: var(--surface-bg);
+    background: var(--surface-fg);
+  }
+</style>

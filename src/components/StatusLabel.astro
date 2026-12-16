@@ -1,0 +1,51 @@
+---
+/**
+ * Public status label. Wording comes from the approved mapping in
+ * `status-labels.ts`; this component only decides how it looks.
+ */
+import { statusLabel, type CollectionName } from '../lib/status-labels';
+
+interface Props {
+  collection: CollectionName;
+  status: string;
+  /** `signal` marks live or active work; `quiet` marks research and notes. */
+  tone?: 'signal' | 'quiet';
+  class?: string;
+}
+
+const { collection, status, tone, class: className } = Astro.props;
+
+const label = statusLabel(collection, status);
+
+// Live and active work earns the red signal; research and notes stay quiet, so
+// the palette never implies more progress than the status allows.
+const resolvedTone =
+  tone ?? (status === 'live' || status === 'live-update-in-progress' || status === 'active'
+    ? 'signal'
+    : 'quiet');
+---
+
+<span class:list={['status', `status--${resolvedTone}`, className]}>{label}</span>
+
+<style>
+  /*
+    Deliberately wraps. Long wording stays readable on a narrow screen.
+  */
+  .status {
+    display: inline-block;
+    font-family: var(--font-system);
+    font-size: var(--step-meta);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: var(--tracking-meta);
+    text-wrap: balance;
+  }
+
+  .status--signal {
+    color: var(--surface-accent);
+  }
+
+  .status--quiet {
+    color: var(--surface-muted);
+  }
+</style>

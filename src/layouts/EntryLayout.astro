@@ -1,0 +1,208 @@
+---
+/**
+ * Case-study layout for a work entry.
+ *
+ * The header states definition, role, period and status. The body follows, then
+ * related entries.
+ */
+import BaseLayout from './BaseLayout.astro';
+import RelatedContent from '../components/RelatedContent.astro';
+import StatusLabel from '../components/StatusLabel.astro';
+import { typeLabel } from '../lib/status-labels';
+import type { RelatedEntry } from '../lib/related';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** One-line project definition, shown as the page deck. */
+  definition: string;
+  type: string;
+  status: string;
+  role: readonly string[];
+  period: string;
+  organization?: string;
+  highlights: readonly string[];
+  publicLinks: readonly { label: string; url: string }[];
+  related: readonly RelatedEntry[];
+  structuredData?: Record<string, unknown> | readonly Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  path,
+  definition,
+  type,
+  status,
+  role,
+  period,
+  organization,
+  highlights,
+  publicLinks,
+  related,
+  structuredData,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  type="article"
+  structuredData={structuredData}
+>
+  <article class="entry surface-paper">
+    <header class="wrap-mid entry__header">
+      <p class="meta entry__kind">{typeLabel(type)}</p>
+      <h1 class="entry__title">{title}</h1>
+      <p class="entry__definition">{definition}</p>
+
+      <dl class="entry__facts">
+        <div class="entry__fact">
+          <dt class="meta">Role</dt>
+          <dd class="entry__value">
+            <ul class="entry__roles">
+              {role.map((item) => <li>{item}</li>)}
+            </ul>
+          </dd>
+        </div>
+
+        <div class="entry__fact">
+          <dt class="meta">Period</dt>
+          <dd class="entry__value">{period}</dd>
+        </div>
+
+        <div class="entry__fact">
+          <dt class="meta">Status</dt>
+          <dd class="entry__value">
+            <StatusLabel collection="work" status={status} />
+          </dd>
+        </div>
+
+        {
+          organization && (
+            <div class="entry__fact">
+              <dt class="meta">Organization</dt>
+              <dd class="entry__value">{organization}</dd>
+            </div>
+          )
+        }
+
+        {
+          highlights.length > 0 && (
+            <div class="entry__fact entry__fact--wide">
+              <dt class="meta">Highlights</dt>
+              <dd class="entry__value">
+                <ul class="entry__roles">
+                  {highlights.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+
+      {
+        publicLinks.length > 0 && (
+          <ul class="entry__links">
+            {publicLinks.map((link) => (
+              <li>
+                <a href={link.url} rel="noopener">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+
+    <div class="wrap-mid entry__body prose">
+      <slot />
+    </div>
+
+    <div class="wrap-mid">
+      <RelatedContent entries={related} />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .entry {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+  }
+
+  .entry__kind {
+    color: var(--surface-accent);
+  }
+
+  .entry__title {
+    margin-block-start: 1rem;
+    font-size: var(--step-h1);
+    view-transition-name: page-title;
+  }
+
+  .entry__definition {
+    margin-block-start: 1.25rem;
+    max-width: 44ch;
+    font-size: var(--step-lead);
+    line-height: 1.48;
+  }
+
+  .entry__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1.5rem;
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--surface-line);
+  }
+
+  .entry__fact dt {
+    margin: 0;
+  }
+
+  .entry__value {
+    margin: 0.4rem 0 0;
+    font-size: var(--step-small);
+  }
+
+  .entry__roles {
+    list-style: none;
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  /*
+    Left-aligned with the header rather than centred in it. A centred reading
+    column inside a wider header breaks the page's left edge and reads as a
+    misalignment, not as a measure.
+  */
+  .entry__body {
+    margin-block-start: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .entry__body > :global(*) {
+    max-width: var(--content-reading);
+  }
+
+  .entry__fact--wide {
+    grid-column: 1 / -1;
+  }
+
+  .entry__links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .entry__links a {
+    font-family: var(--font-system);
+    font-size: var(--step-small);
+  }
+</style>

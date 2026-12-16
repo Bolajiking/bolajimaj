@@ -1,0 +1,166 @@
+---
+/**
+ * The homepage work list. Each row is a native `<details>`, so it opens by
+ * keyboard, touch, or mouse without script, and browser find-in-page can reach
+ * the closed text where that is supported. The shared `name` keeps one row open.
+ */
+import { fieldLabels } from '../data/fields';
+import type { WorkEntry } from '../lib/collections';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  entries: readonly WorkEntry[];
+  label: string;
+}
+
+const { entries, label } = Astro.props;
+---
+
+<ul class="rows" aria-label={label}>
+  {
+    entries.map((entry, index) => (
+      <li class="rows__item" data-fields={entry.data.fields.join(' ')}>
+        <details name="selected-work" open={index === 0}>
+          <summary class="rows__summary">
+            <h3 class="rows__title">{entry.data.title}</h3>
+            <span class="rows__fields">{fieldLabels(entry.data.fields)}</span>
+            <span class="rows__sign" aria-hidden="true" />
+          </summary>
+          <div class="rows__body">
+            <p class="rows__description">{entry.data.description}</p>
+            <p class="rows__role">
+              {entry.data.headlineRole}, {entry.data.period}
+            </p>
+            <a class="rows__link" href={withBase(`/work/${entry.id}`)}>
+              Read about {entry.data.title}
+            </a>
+          </div>
+        </details>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .rows {
+    list-style: none;
+    border-bottom: 1px solid var(--surface-line);
+  }
+
+  .rows__item {
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .rows__summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 19rem) 1.5rem;
+    gap: 0.25rem 2rem;
+    align-items: baseline;
+    padding-block: 1.25rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .rows__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .rows__summary:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .rows__title {
+    font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+    line-height: 1.2;
+  }
+
+  .rows__summary:hover .rows__title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .rows__fields,
+  .rows__role {
+    font-family: var(--font-system);
+    font-size: var(--step-small);
+  }
+
+  .rows__fields {
+    color: var(--surface-muted);
+  }
+
+  .rows__sign {
+    position: relative;
+    align-self: center;
+    width: 1rem;
+    height: 1rem;
+    justify-self: end;
+    color: var(--surface-accent);
+  }
+
+  .rows__sign::before,
+  .rows__sign::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    transition: transform var(--motion-immediate, 180ms) var(--ease-out, ease);
+  }
+
+  .rows__sign::after {
+    transform: rotate(90deg);
+  }
+
+  details[open] .rows__sign::after {
+    transform: rotate(0deg);
+  }
+
+  .rows__body {
+    max-width: 42rem;
+    padding-block-end: 2rem;
+  }
+
+  .rows__description {
+    font-size: var(--step-lead);
+    line-height: 1.48;
+  }
+
+  .rows__role {
+    margin-block-start: 0.75rem;
+    font-size: var(--step-support);
+    font-weight: 600;
+  }
+
+  .rows__link {
+    display: inline-block;
+    margin-block-start: 0.5rem;
+    padding-block: 0.6rem;
+    font-family: var(--font-system);
+    font-size: var(--step-small);
+  }
+
+  @media (max-width: 48rem) {
+    .rows__summary {
+      grid-template-columns: minmax(0, 1fr) 1.5rem;
+    }
+
+    .rows__fields {
+      grid-row: 2;
+    }
+
+    .rows__sign {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rows__sign::after {
+      transition: none;
+    }
+  }
+</style>

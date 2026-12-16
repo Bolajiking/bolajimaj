@@ -1,0 +1,44 @@
+{
+  "_comment": "Provenance for the social-image fonts. The *-variable.ttf files are byte-exact copies of the upstream OFL releases; their digests are verified on every check run. The instanced files are what Satori consumes, because its font parser cannot read an fvar table and because Manrope's default axis position is ExtraLight, which would render the card far too thin. Both instances are derived from the exact upstream files above by the recorded command, using the same OFL typeface at the weight the card actually sets.",
+  "fonts": {
+    "editorial": {
+      "family": "Literata",
+      "license": "OFL-1.1",
+      "licenseFile": "OFL-editorial.txt",
+      "licenseSha256": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e",
+      "upstream": {
+        "file": "editorial-variable.ttf",
+        "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/Literata%5Bopsz,wght%5D.ttf",
+        "retrieved": "2026-07-23",
+        "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440",
+        "axes": { "opsz": "7-72 (default 12)", "wght": "200-900 (default 400)" }
+      },
+      "instance": {
+        "file": "editorial.ttf",
+        "sha256": "03abe1f1ecd3980009f5322aedb0dea265ab5633f53e607f30e0e3eff89d09fc",
+        "axes": { "wght": 500, "opsz": 36 },
+        "reason": "Display optical size and heading weight, matching the site's h1."
+      }
+    },
+    "system": {
+      "family": "Manrope",
+      "license": "OFL-1.1",
+      "licenseFile": "OFL-system.txt",
+      "licenseSha256": "e01b637272e0cbdfb240184dd98ea5cc671556d9894dae2668d92ab2c906787c",
+      "upstream": {
+        "file": "system-variable.ttf",
+        "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf",
+        "retrieved": "2026-07-23",
+        "sha256": "d0639be45d0af36e798172419d7bd173c4bd4f29e2b76cbb69db1d11bf8b0a40",
+        "axes": { "wght": "200-800 (default 200)" }
+      },
+      "instance": {
+        "file": "system.ttf",
+        "sha256": "c24acd08509c98e6ac5a1bcc017639e4a5012e7699eb7db19c1a58ff42127bf0",
+        "axes": { "wght": 500 },
+        "reason": "Matches the site's metadata weight. The variable default of 200 would render the card in ExtraLight."
+      }
+    }
+  },
+  "instancingCommand": "python -c \"from fontTools.varLib import instancer; from fontTools.ttLib import TTFont; f=TTFont(SRC); instancer.instantiateVariableFont(f, AXES, inplace=True, updateFontNames=True); f.save(DST)\"  # fontTools 4.63.0"
+}

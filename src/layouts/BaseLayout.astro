@@ -1,0 +1,70 @@
+---
+/**
+ * The single document shell for every public route.
+ *
+ * Navigation is standard multi-page HTML. Continuity between pages comes from
+ * CSS-native cross-document view transitions only; there is no `ClientRouter`
+ * and no router JavaScript. Browsers without support navigate instantly.
+ */
+import SeoHead from '../components/SeoHead.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+
+import '../styles/global.css';
+import '../styles/motion.css';
+import '../styles/prose.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  structuredData?: Record<string, unknown> | readonly Record<string, unknown>[];
+  noindex?: boolean;
+  /** Name applied to the page's main region for view-transition continuity. */
+  mainTransitionName?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  image,
+  imageAlt,
+  type,
+  structuredData,
+  noindex,
+  mainTransitionName = 'page-content',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      path={path}
+      image={image}
+      imageAlt={imageAlt}
+      type={type}
+      structuredData={structuredData}
+      noindex={noindex}
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <SiteHeader />
+    <main
+      class="site-main"
+      id="main-content"
+      style={`view-transition-name: ${mainTransitionName};`}
+    >
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

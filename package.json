@@ -1,0 +1,43 @@
+{
+  "name": "portfolio-rebuild",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static portfolio website for Bolaji Majiyagbe.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "check": "astro check && vitest run && node scripts/check-verbatim-content.mjs && node scripts/check-font-provenance.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "generate:og": "node scripts/generate-og.mjs",
+    "build": "npm run generate:og && astro build && node scripts/check-public-output.mjs && node scripts/check-js-budget.mjs",
+    "check:artifact": "node scripts/check-built-links.mjs",
+    "preview": "astro preview",
+    "test:e2e": "npm run build && playwright test",
+    "test:visual": "npm run build && VISUAL=true playwright test tests/e2e/visual.spec.ts",
+    "test:lighthouse": "lhci autorun"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^5.0.1",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.3",
+    "@fontsource-variable/literata": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "astro": "^6.4.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@axe-core/playwright": "^4.12.1",
+    "@lhci/cli": "^0.15.1",
+    "@playwright/test": "^1.61.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "es-module-lexer": "^2.3.1",
+    "satori": "^0.28.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  }
+}

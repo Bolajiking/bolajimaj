@@ -1,0 +1,278 @@
+---
+/**
+ * About: summary, capabilities, experience, availability, interests and contact.
+ */
+import ContactBlock from '../components/ContactBlock.astro';
+import MotionReveal from '../components/MotionReveal.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { personSchema } from '../lib/structured-data';
+import { withBase } from '../lib/paths';
+
+const origin = (Astro.site ?? new URL('https://bolajiking.github.io')).origin;
+
+const CAPABILITIES = [
+  {
+    name: 'AI systems',
+    note: 'Multi-agent design, human approval rules, agent tooling, and image and video pipelines.',
+  },
+  {
+    name: 'Product',
+    note: 'Roadmaps, user research, product specs, design systems, pricing and offer design.',
+  },
+  {
+    name: 'Payments and web3 infrastructure',
+    note: 'Stablecoins, embedded wallets, onchain payments, token models, governance and ENS.',
+  },
+  {
+    name: 'Partnerships and sales',
+    note: 'Deal sourcing, outreach, negotiation, sponsorships, and creator and influencer campaigns.',
+  },
+  {
+    name: 'Operations',
+    note: 'Operating frameworks, business models, 30-day operating plans, CRM and deal pipelines.',
+  },
+  {
+    name: 'Writing and research',
+    note: 'Essays, research notes, specs and briefs.',
+  },
+];
+
+const INTERESTS = [
+  {
+    name: 'Football and sport',
+    note: 'The only thing I follow with no strategic interest whatsoever.',
+  },
+  {
+    name: 'Retro technology and culture',
+    note: 'Older hardware and interfaces, mostly for what they got right before the industry standardised.',
+  },
+  {
+    name: 'African history',
+    note: 'Particularly the parts that explain why the present is shaped the way it is.',
+  },
+  {
+    name: 'The creator economy',
+    note: 'Professionally, and also just as a reader.',
+  },
+  {
+    name: 'Crypto and decentralisation',
+    note: 'The mechanism, not the market.',
+  },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="Bolaji Majiyagbe is a strategic operator across AI, fintech, streaming, web3 infrastructure and the creator economy, based in Lagos."
+  path="/about"
+  structuredData={personSchema({ origin })}
+>
+  <div class="about surface-paper">
+    <header class="wrap about__header">
+      <p class="meta about__eyebrow">About</p>
+      <h1 class="about__title">{site.name}</h1>
+      <p class="about__deck">{site.leadThesis}</p>
+    </header>
+
+    <MotionReveal as="div" class="wrap-mid about__body" stagger={80}>
+      <section class="about__section" aria-labelledby="summary-heading">
+        <h2 class="section-title" id="summary-heading">Summary</h2>
+        <div class="prose about__prose">
+          <p>
+            I'm a strategic operator across AI, fintech, streaming, web3 infrastructure and the
+            creator economy. I lead products, build AI systems and close partnerships. Most of what I
+            build comes back to one question: who owns the relationship between a person who makes
+            something and the people who want it.
+          </p>
+          <p>
+            I am based in Lagos and work globally, remote first. I have spent about five years in
+            crypto and have a background in electrical engineering, which is probably why I keep
+            reaching for the systems explanation before the market one.
+          </p>
+          <p>
+            I write, and I treat the writing as part of the work rather than as marketing for it.
+          </p>
+        </div>
+      </section>
+
+      <section class="about__section" aria-labelledby="capabilities-heading">
+        <h2 class="section-title" id="capabilities-heading">What I do</h2>
+        <dl class="about__experience">
+          {
+            CAPABILITIES.map((item) => (
+              <div class="about__role">
+                <dt class="about__role-name">{item.name}</dt>
+                <dd class="about__role-note">{item.note}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="about__section" aria-labelledby="experience-heading">
+        <h2 class="section-title" id="experience-heading">Selected experience</h2>
+        <dl class="about__experience">
+          <div class="about__role">
+            <dt class="about__role-name">Founder and product lead, Chainfren</dt>
+            <dd class="about__role-note">2023 to present. Ownership infrastructure for the African creator economy. I set the roadmap for four products and integrated wallets, video and stablecoin payments.</dd>
+          </div>
+          <div class="about__role">
+            <dt class="about__role-name">Business development, UGC agency</dt>
+            <dd class="about__role-note">Current. I recruit creators and bring brand clients on board for paid campaigns on TikTok, Instagram and YouTube.</dd>
+          </div>
+          <div class="about__role">
+            <dt class="about__role-name">Business development, gmi.gg</dt>
+            <dd class="about__role-note">Oct 2025 to Sep 2026. I worked with a crypto creator marketing agency and built its eight-agent operating system.</dd>
+          </div>
+          <div class="about__role">
+            <dt class="about__role-name">Business development and partnerships, FYI Media</dt>
+            <dd class="about__role-note">May 2025 to May 2026, part-time. I ran the sponsorship deal cycle and built the CRM and outreach pipeline.</dd>
+          </div>
+          <div class="about__role">
+            <dt class="about__role-name">Independent digital assets trader and researcher</dt>
+            <dd class="about__role-note">2021 to present. I moved from NFT trading into research on token models, governance, compliance, ENS and AI.</dd>
+          </div>
+        </dl>
+        <p class="about__more">
+          Each project has its own page under{' '}
+          <a href={withBase('/work')}>Work</a>.
+        </p>
+      </section>
+
+      <section class="about__section" aria-labelledby="availability-heading">
+        <h2 class="section-title" id="availability-heading">Availability</h2>
+        <div class="prose about__prose">
+          <p>
+            {site.availability}. I am most useful on product strategy, positioning and operating
+            systems, especially for teams that build for creators or for African markets.
+          </p>
+          <p>
+            I am also open to roles in AI, fintech, streaming, web3 infrastructure and the creator
+            economy.
+          </p>
+        </div>
+      </section>
+
+      <section class="about__section" aria-labelledby="interests-heading">
+        <h2 class="section-title" id="interests-heading">Outside the work</h2>
+        <ul class="about__interests">
+          {
+            INTERESTS.map((interest) => (
+              <li class="about__interest">
+                <span class="about__interest-name">{interest.name}</span>
+                <span class="about__interest-note">{interest.note}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </MotionReveal>
+
+    <div class="wrap-mid about__contact">
+      <ContactBlock heading="Get in touch" />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+  }
+
+  .about__eyebrow {
+    color: var(--surface-accent);
+  }
+
+  .about__title {
+    margin-block-start: 1rem;
+    font-size: var(--step-h1);
+    view-transition-name: page-title;
+  }
+
+  .about__deck {
+    margin-block-start: 1.25rem;
+    max-width: 28ch;
+    font-size: var(--step-lead);
+    line-height: 1.48;
+    color: var(--surface-muted);
+  }
+
+  .about__body {
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .about__section + .about__section {
+    margin-block-start: var(--space-section);
+  }
+
+  .about__section > .section-title {
+    display: block;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--surface-line);
+  }
+
+  .about__prose {
+    margin-block-start: 1.75rem;
+    max-width: var(--content-reading);
+  }
+
+  .about__experience {
+    margin: 1.75rem 0 0;
+    display: grid;
+    gap: 1.5rem;
+    max-width: var(--content-reading);
+  }
+
+  .about__role-name {
+    font-family: var(--font-editorial);
+    font-size: var(--step-h3);
+    letter-spacing: var(--tracking-title);
+  }
+
+  .about__role-note {
+    margin: 0.4rem 0 0;
+    color: var(--surface-muted);
+  }
+
+  .about__more {
+    margin-block-start: 1.5rem;
+    font-family: var(--font-system);
+    font-size: var(--step-small);
+  }
+
+  .about__interests {
+    list-style: none;
+    margin-block-start: 1.75rem;
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .about__interest {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    gap: 0.3rem 2rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--surface-line);
+  }
+
+  .about__interest-name {
+    font-family: var(--font-editorial);
+    font-size: var(--step-body);
+  }
+
+  .about__interest-note {
+    color: var(--surface-muted);
+    font-size: var(--step-small);
+  }
+
+  .about__contact {
+    margin-block-start: var(--space-section);
+  }
+
+  @media (max-width: 44rem) {
+    .about__interest {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

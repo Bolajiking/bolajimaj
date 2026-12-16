@@ -1,0 +1,105 @@
+---
+/**
+ * Related entries at the foot of a work, essay, or thesis page.
+ *
+ * Renders nothing at all when nothing resolves — an empty "Related" heading
+ * with no rows under it reads as a broken page rather than an honest absence.
+ */
+import { withBase } from '../lib/paths';
+import type { RelatedEntry } from '../lib/related';
+
+interface Props {
+  entries: readonly RelatedEntry[];
+  heading?: string;
+}
+
+const { entries, heading = 'Related' } = Astro.props;
+
+const COLLECTION_LABEL: Readonly<Record<string, string>> = {
+  work: 'Work',
+  writing: 'Writing',
+  theses: 'Thesis',
+  media: 'Media',
+};
+---
+
+{
+  entries.length > 0 && (
+    <nav class="related" aria-labelledby="related-heading">
+      <h2 class="related__heading section-title" id="related-heading">
+        {heading}
+      </h2>
+
+      <ul class="related__list">
+        {entries.map((entry) => (
+          <li class="related__item" data-row>
+            <a class="related__link" href={withBase(entry.href)}>
+              <span data-row-inner>
+                <span class="related__kind">{COLLECTION_LABEL[entry.collection]}</span>
+                <span class="related__title">{entry.title}</span>
+                <span class="related__description">{entry.description}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .related {
+    margin-block-start: var(--space-section);
+    padding-block-start: 1.25rem;
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .related__list {
+    list-style: none;
+    margin-block-start: 1.25rem;
+    display: grid;
+    gap: 0;
+  }
+
+  .related__item + .related__item {
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .related__link {
+    display: block;
+    padding-block: 1.1rem;
+    color: var(--surface-fg);
+    text-decoration: none;
+  }
+
+  .related__kind {
+    display: block;
+    font-family: var(--font-system);
+    font-size: var(--step-meta);
+    font-weight: 500;
+    letter-spacing: var(--tracking-meta);
+    color: var(--surface-muted);
+  }
+
+  .related__title {
+    display: block;
+    margin-block-start: 0.35rem;
+    font-family: var(--font-editorial);
+    font-size: var(--step-h3);
+    letter-spacing: var(--tracking-title);
+  }
+
+  .related__description {
+    display: block;
+    margin-block-start: 0.3rem;
+    font-size: var(--step-small);
+    color: var(--surface-muted);
+  }
+
+  .related__link:hover .related__title,
+  .related__link:focus-visible .related__title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+/**
+ * Per-route document head: unique title and description, canonical URL, Open
+ * Graph and Twitter cards, and optional JSON-LD.
+ *
+ * Canonicals and preview URLs are built from the configured `site` plus
+ * `withBase()`, so they stay correct on both a custom domain and repository
+ * Pages. The preview image is finalised in Task 11; until then a route may
+ * supply its own `image`.
+ */
+import { site } from '../data/site';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Route-relative path, e.g. `/work/chainfren`. */
+  path: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  structuredData?: Record<string, unknown> | readonly Record<string, unknown>[];
+  canonicalOverride?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  image,
+  imageAlt,
+  type = 'website',
+  structuredData,
+  canonicalOverride,
+  noindex = false,
+} = Astro.props;
+
+const origin = Astro.site ?? new URL('https://bolaji.wiki');
+const canonical = canonicalOverride ?? new URL(withBase(path), origin).href;
+
+/*
+ * Every route gets a preview. The default is the typographic design-system
+ * card: the archive has no approved photography, and a route with no preview
+ * renders as a bare grey box wherever it is shared.
+ */
+const previewPath = image ?? '/og/default.png';
+const previewImage = new URL(withBase(previewPath), origin).href;
+const previewAlt =
+  imageAlt ??
+  'Bolaji Majiyagbe. I build products and the operations behind them. Strategic operator, Lagos.';
+const documentTitle = path === '/' ? `${site.name} — ${site.tagline}` : `${title} — ${site.name}`;
+const schemas = structuredData
+  ? Array.isArray(structuredData)
+    ? structuredData
+    : [structuredData]
+  : [];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#f2f0e9" />
+<meta name="generator" content={Astro.generator} />
+
+<title>{documentTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={documentTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:image" content={previewImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={previewAlt} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={documentTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={previewImage} />
+<meta name="twitter:image:alt" content={previewAlt} />
+<meta name="twitter:creator" content={site.xHandle} />
+
+<link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={`${site.name} — writing and theses`}
+  href={withBase('/rss.xml')}
+/>
+
+{
+  schemas.map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />
+  ))
+}

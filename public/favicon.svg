@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Bolaji Majiyagbe">
+  <!--
+    The archive mark: warm paper, a soft-ink B, and the signal rule that appears
+    under the hero. Same four tokens as the site, no new brand element.
+  -->
+  <rect width="32" height="32" fill="#f2f0e9" />
+  <path
+    d="M9.6 7.2h6.9c3.1 0 5 1.5 5 4 0 1.8-1 3-2.7 3.5 2.1.4 3.4 1.9 3.4 4 0 2.8-2.1 4.5-5.6 4.5H9.6V7.2zm3.1 6.5h3.3c1.5 0 2.4-.7 2.4-1.9s-.9-1.9-2.4-1.9h-3.3v3.8zm0 6.8h3.7c1.7 0 2.7-.8 2.7-2.1s-1-2.1-2.7-2.1h-3.7v4.2z"
+    fill="#11110f"
+  />
+  <rect x="9.6" y="25.4" width="12.9" height="1.6" fill="#b83b22" />
+</svg>

@@ -9,3 +9,17 @@ project/assets/
 project/fonts/
 project/uploads/
 .gstack/
+.superpowers/
+.worktrees/
+
+# Astro and test output
+node_modules/
+dist/
+.astro/
+playwright-report/
+test-results/
+.lighthouseci/
+.superpowers/
+
+# Words that must never be published. Kept on the author's computer only.
+.private-terms

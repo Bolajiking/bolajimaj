@@ -1,0 +1,70 @@
+---
+/**
+ * The writing index. Only finished essays — the launch set is deliberately two.
+ */
+import EditorialIndex, { type IndexRow } from '../../components/EditorialIndex.astro';
+import MotionReveal from '../../components/MotionReveal.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublicWriting } from '../../lib/collections';
+
+const entries = await getPublicWriting();
+
+const formatter = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
+
+const rows: IndexRow[] = entries.map((entry) => ({
+  href: `/writing/${entry.id}`,
+  title: entry.data.title,
+  description: entry.data.description,
+  type: entry.data.type,
+  status: entry.data.status,
+  collection: 'writing',
+  detail: `${formatter.format(entry.data.date)} · ${entry.data.readingTime}`,
+}));
+---
+
+<BaseLayout
+  title="Writing"
+  description="Essays by Bolaji Majiyagbe on African technology, the creator economy, ownership, and ambition."
+  path="/writing"
+>
+  <section class="writing surface-paper">
+    <header class="wrap writing__header">
+      <p class="meta writing__eyebrow">Writing</p>
+      <h1 class="writing__title">Essays</h1>
+      <p class="writing__lead">
+        Long-form pieces on African technology, the creator economy, ownership and ambition.
+      </p>
+    </header>
+
+    <MotionReveal as="div" class="wrap writing__index" stagger={70}>
+      <EditorialIndex rows={rows} label="Essays" />
+    </MotionReveal>
+  </section>
+</BaseLayout>
+
+<style>
+  .writing {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+  }
+
+  .writing__eyebrow {
+    color: var(--surface-accent);
+  }
+
+  .writing__title {
+    margin-block-start: 1rem;
+    font-size: var(--step-h1);
+    view-transition-name: page-title;
+  }
+
+  .writing__lead {
+    margin-block-start: 1.25rem;
+    max-width: 52ch;
+    font-size: var(--step-lead);
+    line-height: 1.48;
+  }
+
+  .writing__index {
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  }
+</style>

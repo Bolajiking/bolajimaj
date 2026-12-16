@@ -1,0 +1,117 @@
+---
+/**
+ * Reveals its children once, on first intersection.
+ *
+ * The markup is fully visible without JavaScript: there is no pre-reveal hidden
+ * class, and the animation runs *from* transparent *to* the element's existing
+ * appearance. If the script never loads, if the observer never fires, or if the
+ * reader has asked for reduced motion, the content is simply already there.
+ *
+ * Children are staggered so a section arrives as a sequence rather than a
+ * single block.
+ */
+interface Props {
+  /** Milliseconds added before this element's own reveal. */
+  delay?: number;
+  /** Stagger step applied to direct children, in milliseconds. 0 disables. */
+  stagger?: number;
+  as?: 'div' | 'section' | 'article' | 'header' | 'footer' | 'li' | 'ul' | 'ol';
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  delay = 0,
+  stagger = 0,
+  as: Tag = 'div',
+  class: className,
+  ...rest
+}: Props = Astro.props;
+---
+
+{/*
+  `rest` is spread so the parent's scoped-style attribute reaches this element.
+  Astro passes `data-astro-cid-*` to a child component as a prop; without the
+  spread, a parent rule like `.work__index[data-astro-cid-x]` never matches and
+  the layout silently loses its spacing.
+*/}
+<Tag
+  class={className}
+  {...rest}
+  data-reveal
+  data-reveal-delay={delay}
+  data-reveal-stagger={stagger}
+>
+  <slot />
+</Tag>
+
+<script>
+  const REVEAL_DISTANCE = 18;
+  const DEFAULT_DURATION = 560;
+
+  function readDuration(): number {
+    const raw = getComputedStyle(document.documentElement)
+      .getPropertyValue('--motion-reveal')
+      .trim();
+    if (raw.endsWith('ms')) return Number.parseFloat(raw);
+    if (raw.endsWith('s')) return Number.parseFloat(raw) * 1000;
+    return DEFAULT_DURATION;
+  }
+
+  function readEasing(): string {
+    return (
+      getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() ||
+      'cubic-bezier(0.22, 1, 0.36, 1)'
+    );
+  }
+
+  function initReveals(): void {
+    // Honour the reader's setting, and bail out where the APIs are missing
+    // rather than degrading into a hidden page.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window) || !('animate' in Element.prototype)) return;
+
+    const containers = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (containers.length === 0) return;
+
+    const duration = readDuration();
+    const easing = readEasing();
+
+    const play = (element: HTMLElement, delay: number): void => {
+      element.animate(
+        [
+          { opacity: 0, transform: `translateY(${REVEAL_DISTANCE}px)` },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration, delay, easing, fill: 'backwards' },
+      );
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+
+          const container = entry.target as HTMLElement;
+          observer.unobserve(container);
+
+          const baseDelay = Number.parseInt(container.dataset.revealDelay ?? '0', 10) || 0;
+          const stagger = Number.parseInt(container.dataset.revealStagger ?? '0', 10) || 0;
+
+          if (stagger > 0 && container.children.length > 1) {
+            Array.from(container.children).forEach((child, index) => {
+              play(child as HTMLElement, baseDelay + index * stagger);
+            });
+          } else {
+            play(container, baseDelay);
+          }
+        }
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.01 },
+    );
+
+    for (const container of containers) observer.observe(container);
+  }
+
+  initReveals();
+</script>

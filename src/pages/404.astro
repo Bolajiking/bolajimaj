@@ -1,0 +1,136 @@
+---
+/**
+ * Not found.
+ *
+ * A dead end is a navigation failure, so this page does navigation: it says
+ * what happened in one line and then hands the visitor every major section and
+ * a contact route. No apology, no illustration.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { navigation } from '../data/navigation';
+import { site } from '../data/site';
+import { withBase } from '../lib/paths';
+
+const DESCRIPTIONS: Readonly<Record<string, string>> = {
+  Home: 'Selected work, writing and contact.',
+  Work: 'Products, systems and partnerships.',
+  Writing: 'Essays.',
+  Theses: 'Five arguments behind the work.',
+  About: 'Background, availability, and contact.',
+};
+---
+
+<BaseLayout
+  title="Page not found"
+  description="That page does not exist. Here is the rest of the site."
+  path="/404"
+  noindex
+>
+  <section class="notfound surface-paper">
+    <div class="wrap-mid">
+      <p class="meta notfound__code">404</p>
+      <h1 class="notfound__title">That page does not exist.</h1>
+      <p class="notfound__lead">
+        The link may be old, or I may have moved something. Try one of these pages.
+      </p>
+
+      <nav class="notfound__nav" aria-label="Site sections">
+        <ul class="notfound__list">
+          {
+            navigation.map((item) => (
+              <li class="notfound__item">
+                <a class="notfound__link" href={withBase(item.href)}>
+                  <span class="notfound__label">{item.label}</span>
+                  <span class="notfound__note">{DESCRIPTIONS[item.label]}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <p class="notfound__contact">
+        If you followed a link from somewhere and it should work,{' '}
+        <a href={`mailto:${site.email}`}>tell me</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: clamp(3rem, 8vw, 6rem) var(--space-section);
+  }
+
+  .notfound__code {
+    color: var(--surface-accent);
+  }
+
+  .notfound__title {
+    margin-block-start: 1rem;
+    font-size: var(--step-h1);
+    max-width: 18ch;
+    view-transition-name: page-title;
+  }
+
+  .notfound__lead {
+    margin-block-start: 1.25rem;
+    max-width: 44ch;
+    font-size: var(--step-lead);
+    line-height: 1.48;
+    color: var(--surface-muted);
+  }
+
+  .notfound__nav {
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .notfound__list {
+    list-style: none;
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .notfound__item {
+    border-bottom: 1px solid var(--surface-line);
+  }
+
+  .notfound__link {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    gap: 0.3rem 2rem;
+    align-items: baseline;
+    padding-block: 1.1rem;
+    color: var(--surface-fg);
+    text-decoration: none;
+  }
+
+  .notfound__label {
+    font-family: var(--font-editorial);
+    font-size: var(--step-h3);
+    letter-spacing: var(--tracking-title);
+  }
+
+  .notfound__note {
+    color: var(--surface-muted);
+    font-size: var(--step-small);
+  }
+
+  .notfound__link:hover .notfound__label,
+  .notfound__link:focus-visible .notfound__label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .notfound__contact {
+    margin-block-start: 2.5rem;
+    font-family: var(--font-system);
+    font-size: var(--step-small);
+  }
+
+  @media (max-width: 44rem) {
+    .notfound__link {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

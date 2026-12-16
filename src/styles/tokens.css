@@ -1,0 +1,149 @@
+/*
+  Design tokens — "Quiet archive, with a pulse"
+
+  Contrast rule (non-negotiable): every surface declares BOTH a foreground and a
+  background token. A component must never inherit a foreground colour across a
+  surface change. Muted text is an explicit, contrast-verified token, never an
+  opacity fade of the body colour.
+
+  Verified ratios (WCAG 2.1 relative luminance):
+    ink on paper            16.58:1
+    paper on ink            16.58:1
+    signal on paper          5.00:1
+    paper on signal          5.00:1
+    system on paper          9.00:1
+    white on system         10.27:1
+    ink-muted on paper       6.21:1
+    paper-muted on ink       7.45:1
+    signal-on-ink on ink     6.10:1
+    system-on-ink on ink     8.76:1
+
+  Signal red is a human/activity signal. Deep blue is a link/focus/systems signal.
+  Neither is decoration.
+*/
+
+:root {
+  /* Palette */
+  --paper: #f2f0e9;
+  --ink: #11110f;
+  --signal: #b83b22;
+  --system: #193b8c;
+
+  /* Tints that keep the palette legible after a surface inversion */
+  --ink-muted: #5c584f;
+  --paper-muted: #a8a296;
+  --signal-on-ink: #e4714f;
+  --system-on-ink: #93b0f2;
+
+  /* Surfaces: each pair is approved and must be applied together */
+  --surface-page-bg: var(--paper);
+  --surface-page-fg: var(--ink);
+  --surface-ink-bg: var(--ink);
+  --surface-ink-fg: var(--paper);
+  --surface-signal-bg: var(--signal);
+  --surface-signal-fg: var(--paper);
+  --surface-system-bg: var(--system);
+  --surface-system-fg: #fff;
+
+  /* Active surface context. Every surface class resets all four. */
+  --surface-fg: var(--surface-page-fg);
+  --surface-bg: var(--surface-page-bg);
+  --surface-muted: var(--ink-muted);
+  --surface-accent: var(--signal);
+  --surface-link: var(--system);
+  --surface-line: var(--line-on-paper);
+
+  /* Rules and hairlines */
+  --line-on-paper: color-mix(in srgb, var(--ink) 24%, transparent);
+  --line-on-ink: color-mix(in srgb, var(--paper) 28%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 46%, transparent);
+
+  /* Type families. Approved pair: Literata (editorial) + Manrope (system).
+     The 'Portfolio Editorial' / 'Portfolio System' aliases are kept ahead of the
+     real families so the social-image renderer can register the same names
+     against its own font buffers and produce identical typography. */
+  --font-editorial: 'Portfolio Editorial', 'Literata Variable', 'Editorial Fallback', Georgia,
+    'Times New Roman', serif;
+  --font-system: 'Portfolio System', 'Manrope Variable', 'System Fallback', 'Helvetica Neue', Arial,
+    sans-serif;
+
+  /* Type scale. Fluid, content-driven, never below 16px for body copy. */
+  --step-meta: 0.875rem; /* 13px — metadata, status, eyebrow */
+  --step-small: 0.9375rem; /* 15px — captions, footnotes, metadata lines */
+  /* 16px floor for anything a visitor is expected to actually read. Secondary
+     reading copy uses this rather than --step-small, which is caption scale. */
+  --step-support: 1rem;
+  --step-body: clamp(1.0625rem, 0.98rem + 0.4vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.12rem + 0.65vw, 1.5rem);
+  --step-h3: clamp(1.25rem, 1.14rem + 0.55vw, 1.5rem);
+  --step-h2: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --step-h1: clamp(2rem, 1.55rem + 2.25vw, 3.25rem);
+  --step-display: clamp(2.5rem, 1.6rem + 4.4vw, 5.25rem);
+
+  --leading-tight: 1.08;
+  --leading-title: 1.16;
+  --leading-body: 1.62;
+  --leading-reading: 1.7;
+
+  --tracking-display: -0.022em;
+  --tracking-title: -0.014em;
+  --tracking-meta: 0.005em;
+
+  /* Space */
+  --space-page: clamp(1rem, 3vw, 2.5rem);
+  --space-section: clamp(3.5rem, 8vw, 7.5rem);
+  --space-row: clamp(1.25rem, 2.2vw, 1.9rem);
+
+  /* Measures */
+  --content-wide: 88rem;
+  --content-reading: 44rem;
+  --content-mid: 62rem;
+}
+
+/*
+  Surface classes. Each one restates every contextual token so nested content
+  cannot inherit an unreadable foreground from an ancestor surface.
+*/
+.surface-paper {
+  color: var(--surface-page-fg);
+  background: var(--surface-page-bg);
+  --surface-fg: var(--surface-page-fg);
+  --surface-bg: var(--surface-page-bg);
+  --surface-muted: var(--ink-muted);
+  --surface-accent: var(--signal);
+  --surface-link: var(--system);
+  --surface-line: var(--line-on-paper);
+}
+
+.surface-ink {
+  color: var(--surface-ink-fg);
+  background: var(--surface-ink-bg);
+  --surface-fg: var(--surface-ink-fg);
+  --surface-bg: var(--surface-ink-bg);
+  --surface-muted: var(--paper-muted);
+  --surface-accent: var(--signal-on-ink);
+  --surface-link: var(--system-on-ink);
+  --surface-line: var(--line-on-ink);
+}
+
+.surface-signal {
+  color: var(--surface-signal-fg);
+  background: var(--surface-signal-bg);
+  --surface-fg: var(--surface-signal-fg);
+  --surface-bg: var(--surface-signal-bg);
+  --surface-muted: var(--surface-signal-fg);
+  --surface-accent: var(--surface-signal-fg);
+  --surface-link: var(--surface-signal-fg);
+  --surface-line: color-mix(in srgb, var(--paper) 42%, transparent);
+}
+
+.surface-system {
+  color: var(--surface-system-fg);
+  background: var(--surface-system-bg);
+  --surface-fg: var(--surface-system-fg);
+  --surface-bg: var(--surface-system-bg);
+  --surface-muted: var(--surface-system-fg);
+  --surface-accent: var(--surface-system-fg);
+  --surface-link: var(--surface-system-fg);
+  --surface-line: color-mix(in srgb, #fff 42%, transparent);
+}

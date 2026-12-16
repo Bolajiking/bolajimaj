@@ -1,0 +1,151 @@
+---
+/**
+ * Persistent footer. Carries the contact path on every route, using descriptive
+ * link text rather than bare icons.
+ */
+import { navigation } from '../data/navigation';
+import { site } from '../data/site';
+import { withBase } from '../lib/paths';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer surface-ink">
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__lead">
+      <p class="site-footer__thesis">{site.leadThesis}</p>
+      <p class="site-footer__meta meta">{site.location}</p>
+      <p class="site-footer__meta meta">{site.availability}</p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="Footer">
+      <h2 class="site-footer__heading">Pages</h2>
+      <ul class="site-footer__list">
+        {
+          navigation.map((item) => (
+            <li>
+              <a class="site-footer__link" href={withBase(item.href)}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-footer__contact">
+      <h2 class="site-footer__heading">Contact</h2>
+      <ul class="site-footer__list">
+        <li>
+          <a class="site-footer__link" href={`mailto:${site.email}`}>Email {site.email}</a>
+        </li>
+        <li>
+          <a class="site-footer__link" href={site.xUrl} rel="me noopener">
+            {site.name} on X ({site.xHandle})
+          </a>
+        </li>
+        <li>
+          <a class="site-footer__link" href={site.linkedinUrl} rel="me noopener">{site.name} on LinkedIn</a>
+        </li>
+        <li>
+          <a class="site-footer__link" href={site.githubUrl} rel="me noopener">{site.name} on GitHub</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap site-footer__base">
+    <p class="meta">&copy; {year} {site.name}</p>
+    <p class="meta">{site.secondaryName}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-block-start: var(--space-section);
+    padding-block: clamp(3rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.25rem);
+    view-transition-name: site-footer;
+  }
+
+  .site-footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .site-footer__thesis {
+    font-family: var(--font-editorial);
+    font-size: var(--step-lead);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
+    color: var(--surface-fg);
+    max-width: 22ch;
+  }
+
+  .site-footer__meta {
+    margin-block-start: 0.75rem;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: var(--step-small);
+  }
+
+  .site-footer__heading {
+    font-family: var(--font-system);
+    font-size: var(--step-meta);
+    font-weight: 600;
+    letter-spacing: var(--tracking-meta);
+    color: var(--surface-muted);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--surface-line);
+  }
+
+  .site-footer__list {
+    list-style: none;
+    margin-block-start: 1rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .site-footer__link {
+    font-family: var(--font-system);
+    font-size: var(--step-small);
+    color: var(--surface-fg);
+    text-decoration: none;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+
+  .site-footer__link:hover,
+  .site-footer__link:focus-visible {
+    color: var(--surface-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
+    padding-block-start: 1.25rem;
+    border-top: 1px solid var(--surface-line);
+  }
+
+  @media (max-width: 60rem) {
+    .site-footer__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .site-footer__lead {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .site-footer__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

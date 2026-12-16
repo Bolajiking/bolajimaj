@@ -1,0 +1,114 @@
+---
+/**
+ * Narrow reading layout for essays and theses.
+ *
+ * `structuredData` is required and rendered exactly as supplied: essays pass
+ * `Article`, theses pass `CreativeWork`. The layout never hardcodes a schema
+ * type, so a thesis can never be published claiming to be an article.
+ *
+ * An essay body is Bolaji's text preserved verbatim. Anything this layout adds
+ * around it — such as a deck, is editorial and is rendered outside
+ * the prose so the two are never confused.
+ */
+import BaseLayout from './BaseLayout.astro';
+import RelatedContent from '../components/RelatedContent.astro';
+import type { RelatedEntry } from '../lib/related';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** Rendered as-is. Required so the schema type is always a deliberate choice. */
+  structuredData: Record<string, unknown> | readonly Record<string, unknown>[];
+  /** Metadata line under the title, e.g. "Essay · March 2026 · 12 min read". */
+  metaLine: string;
+  /** Optional sharp claim or deck shown above the body. */
+  deck?: string;
+  canonicalNote?: { label: string; url: string };
+  related: readonly RelatedEntry[];
+}
+
+const {
+  title,
+  description,
+  path,
+  structuredData,
+  metaLine,
+  deck,
+  canonicalNote,
+  related,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  type="article"
+  structuredData={structuredData}
+>
+  <article class="reading surface-paper">
+    <header class="wrap-reading reading__header">
+      <h1 class="reading__title">{title}</h1>
+      <p class="meta reading__meta">{metaLine}</p>
+      {deck && <p class="reading__deck">{deck}</p>}
+    </header>
+
+    <div class="wrap-reading reading__body prose">
+      <slot />
+    </div>
+
+    {
+      canonicalNote && (
+        <p class="wrap-reading reading__canonical">
+          <a href={canonicalNote.url} rel="noopener">
+            {canonicalNote.label}
+          </a>
+        </p>
+      )
+    }
+
+    <div class="wrap-reading">
+      <RelatedContent entries={related} />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .reading {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+  }
+
+  .reading__title {
+    font-size: var(--step-h1);
+    max-width: 22ch;
+    view-transition-name: page-title;
+  }
+
+  .reading__meta {
+    margin-block-start: 1.1rem;
+  }
+
+  .reading__deck {
+    margin-block-start: 1.5rem;
+    font-size: var(--step-lead);
+    line-height: 1.48;
+    color: var(--surface-fg);
+  }
+
+  /*
+    Set in the system face and inset behind a signal rule, so a reader can see
+    at a glance that this paragraph is ours and the body below is his.
+  */
+  .reading__body {
+    margin-block-start: clamp(2.5rem, 5vw, 3.5rem);
+    padding-block-start: clamp(1.5rem, 3vw, 2rem);
+    border-top: 1px solid var(--surface-line);
+  }
+
+  .reading__canonical {
+    margin-block-start: 2.5rem;
+    font-family: var(--font-system);
+    font-size: var(--step-small);
+  }
+</style>
