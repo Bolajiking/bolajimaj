@@ -13,5 +13,5 @@ export const site = {
   availability: 'Available for selected advisory appointments',
   leadThesis: 'I build products and the operations behind them.',
   leadSupport:
-    "I'm a strategic operator across AI, fintech, streaming, web3 infrastructure and the creator economy. In forward deployed roles, I join a team and build the systems it needs. I work from Lagos.",
+    "I'm a strategic operator across AI, fintech, streaming, web3 infrastructure and the creator economy. Inside a team, I find what slows the work down and build the fix. I work from Lagos.",
 } as const;
