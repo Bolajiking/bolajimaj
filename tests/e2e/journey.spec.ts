@@ -15,7 +15,7 @@ test.describe('the first-visit journey', () => {
       );
 
     const joined = sections.join(' | ').toLowerCase();
-    const order = ['introduction', 'selected work', 'writing', 'contact'];
+    const order = ['introduction', 'selected work', 'forward deployed work', 'writing', 'contact'];
     let cursor = -1;
     for (const marker of order) {
       const found = joined.indexOf(marker, cursor + 1);
@@ -43,6 +43,10 @@ test.describe('the first-visit journey', () => {
     page,
   }) => {
     await page.goto('/');
+
+    const deployed = page.locator('section[aria-labelledby="deployed-heading"]');
+    await expect(deployed.locator('a[href$="/work/gmi-agent-system"]')).toBeVisible();
+    await expect(deployed.locator('a[href$="/work/fyi-media"]')).toBeVisible();
 
     await expect(page.locator('a[href$="/work/chainfren"]').first()).toBeVisible();
     await expect(page.locator('a[href$="/work"]').first()).toBeVisible();
