@@ -1,12 +1,11 @@
 ---
 /**
  * The homepage: positioning,
- * selected work with field filters, forward deployed work, writing, contact.
+ * selected work with field filters, writing, contact.
  *
  * Featured entries appear here. `/work` lists everything.
  */
 import ContactBlock from '../components/ContactBlock.astro';
-import DeployedWork from '../components/DeployedWork.astro';
 import FieldFilter from '../components/FieldFilter.astro';
 import MotionReveal from '../components/MotionReveal.astro';
 import WorkAccordion from '../components/WorkAccordion.astro';
@@ -59,12 +58,6 @@ const essays = [
         <WorkAccordion entries={work} label="Selected work" />
       </FieldFilter>
       <p class="scene__more"><a href={withBase('/work')}>See all work</a></p>
-    </div>
-  </section>
-
-  <section class="scene surface-paper" aria-labelledby="deployed-heading">
-    <div class="wrap">
-      <DeployedWork headingId="deployed-heading" />
     </div>
   </section>
 
